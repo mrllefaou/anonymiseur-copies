@@ -1,0 +1,19 @@
+# Copies d'élèves : jamais dans le dépôt
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+*.csv
+copies/
+sortie/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+build/
+dist/
+*.spec
