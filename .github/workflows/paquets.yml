@@ -3,9 +3,15 @@ name: Tests et paquets
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
+  release:
+    types: [published]
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Tag d'une version existante où déposer les fichiers (laisser vide pour un simple essai)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -23,7 +29,7 @@ jobs:
 
   paquets:
     # Les paquets ne sont construits qu'à la demande ou pour une version (tag v...), pour économiser les minutes GitHub.
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'release'
     needs: tests
     strategy:
       matrix:
@@ -52,7 +58,9 @@ jobs:
           name: anonymiseur-copies-${{ runner.os }}
           path: anonymiseur-copies-*.zip
       - name: Publier dans la version
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: anonymiseur-copies-*.zip
+        if: github.event_name == 'release' || inputs.version != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.version }}
+        run: gh release upload "$TAG" anonymiseur-copies-*.zip --clobber --repo "${{ github.repository }}"

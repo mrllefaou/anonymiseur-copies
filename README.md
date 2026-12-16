@@ -53,11 +53,11 @@ Python 3.12, PySide6 (interface Qt), PyMuPDF (lecture et masquage des PDF), Open
 ## Installer et lancer
 
 ### Version prête à l'emploi
-Dans l'onglet **Actions** du dépôt, lancez « Tests et paquets » (bouton *Run workflow*), puis téléchargez :
+Téléchargez la dernière version dans **[Releases](../../releases/latest)** :
 - `anonymiseur-copies-Windows` : un `.exe` à double-cliquer. Au premier lancement, Windows peut afficher « Windows a protégé votre ordinateur » : *Informations complémentaires* puis *Exécuter quand même*.
 - `anonymiseur-copies-macOS` : une application `.app`. Au premier lancement : clic droit sur l'application, *Ouvrir*, puis *Ouvrir* (l'application n'est pas signée par Apple).
 
-Pousser un tag `v0.1.0` crée aussi une version téléchargeable dans *Releases*.
+Pour publier une nouvelle version : *Releases* › *Draft a new release*, un tag au choix (par exemple `v0.2.0`), *Publish release*. Une dizaine de minutes plus tard, GitHub y ajoute automatiquement les zip Windows et macOS. Ces fichiers ne sont pas dans le code source : c'est voulu, ils sont trop lourds pour le dépôt.
 
 ### Depuis le code source
 Python 3.10 ou plus récent doit être installé. Clonez le dépôt dans le dossier de votre choix, puis double-cliquez sur `Lancer (Windows).bat` ou `Lancer (Mac).command`. Le premier lancement installe les bibliothèques dans un dossier `.venv`, les suivants sont immédiats.
