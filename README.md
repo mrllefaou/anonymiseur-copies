@@ -92,8 +92,12 @@ Organisation du code :
 - `anonymiseur/export.py` : masquage dans les pixels et écriture des PDF ;
 - `anonymiseur/app.py` : interface PySide6.
 
-PyMuPDF est distribué sous licence AGPL : cela convient à un usage personnel ou interne, à revoir si l'application devait être diffusée.
-
 ## Confidentialité
 
 Les copies scannées et les PDF produits ne doivent **jamais** être ajoutés à ce dépôt. Le fichier `.gitignore` exclut les PDF et les images.
+
+## Licence, avertissement
+
+- **Licence MIT** (fichier `LICENSE`) : chacun peut utiliser, copier, modifier et redistribuer ce code librement, y compris pour un autre usage, à condition de garder la mention de licence. Les bibliothèques intégrées aux applications prêtes à l'emploi ont leurs propres licences : voir `TIERS.md`.
+- **Développé avec l'aide d'une IA** (Claude, d'Anthropic), à partir d'un cahier des charges d'enseignant, et testé sur de fausses copies.
+- **Fourni tel quel, sans aucune garantie.** L'application ne lit pas l'écriture : elle repère des zones. Vérifiez toujours les copies anonymisées avant de les transmettre, en particulier celles marquées « à vérifier ». L'utilisateur reste responsable du traitement des données de ses élèves.

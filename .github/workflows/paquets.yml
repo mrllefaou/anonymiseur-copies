@@ -39,12 +39,14 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           pyinstaller --noconfirm --onefile --windowed --name "Anonymiseur de copies" --collect-all pymupdf lancer.py
-          Compress-Archive -Path "dist/Anonymiseur de copies.exe" -DestinationPath anonymiseur-copies-windows.zip
+          Copy-Item LICENSE, TIERS.md dist/
+          Compress-Archive -Path "dist/Anonymiseur de copies.exe", dist/LICENSE, dist/TIERS.md -DestinationPath anonymiseur-copies-windows.zip
       - name: macOS (.app)
         if: runner.os == 'macOS'
         run: |
           pyinstaller --noconfirm --windowed --name "Anonymiseur de copies" --collect-all pymupdf lancer.py
-          ditto -c -k --keepParent "dist/Anonymiseur de copies.app" anonymiseur-copies-macos.zip
+          mkdir paquet && cp -R "dist/Anonymiseur de copies.app" LICENSE TIERS.md paquet/
+          ditto -c -k paquet anonymiseur-copies-macos.zip
       - uses: actions/upload-artifact@v4
         with:
           name: anonymiseur-copies-${{ runner.os }}
