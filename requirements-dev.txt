@@ -1,0 +1,6 @@
+-r requirements.txt
+# Tests et fabrique de fausses copies
+pillow>=10.1
+pytest>=8
+# Fabrication des paquets Windows et macOS
+pyinstaller>=6.6

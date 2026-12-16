@@ -1,0 +1,56 @@
+name: Tests et paquets
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pymupdf opencv-python-headless numpy pillow pytest
+      - run: python -m pytest -q
+
+  paquets:
+    # Les paquets ne sont construits qu'à la demande ou pour une version (tag v...), pour économiser les minutes GitHub.
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    needs: tests
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pyinstaller
+      - name: Windows (.exe)
+        if: runner.os == 'Windows'
+        run: |
+          pyinstaller --noconfirm --onefile --windowed --name "Anonymiseur de copies" --collect-all pymupdf lancer.py
+          Compress-Archive -Path "dist/Anonymiseur de copies.exe" -DestinationPath anonymiseur-copies-windows.zip
+      - name: macOS (.app)
+        if: runner.os == 'macOS'
+        run: |
+          pyinstaller --noconfirm --windowed --name "Anonymiseur de copies" --collect-all pymupdf lancer.py
+          ditto -c -k --keepParent "dist/Anonymiseur de copies.app" anonymiseur-copies-macos.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anonymiseur-copies-${{ runner.os }}
+          path: anonymiseur-copies-*.zip
+      - name: Publier dans la version
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: anonymiseur-copies-*.zip

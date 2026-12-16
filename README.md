@@ -2,7 +2,7 @@
 
 Petite application de bureau, en Python et **sans IA**, qui masque le nom des élèves sur des copies scannées en PDF avant la correction. Elle fonctionne sous Windows et macOS, et **rien ne quitte l'ordinateur** : aucune connexion internet, aucun service en ligne.
 
-> Statut : conception. Aucun code n'est encore écrit. La maquette et les options sont en cours de validation.
+> Statut : version 0.1, développée et testée sur de **fausses copies** fabriquées par `outils/fabrique_copies.py` (aucune donnée d'élève). Les réglages seront ajustés après les premiers essais sur de vrais lots.
 
 ## Principe
 
@@ -49,6 +49,50 @@ Le bandeau peut toujours être déplacé, redimensionné ou tracé à la main da
 ## Outils envisagés
 
 Python 3.12, PySide6 (interface Qt), PyMuPDF (lecture et masquage des PDF), OpenCV (repérage des traits et de l'encre), PyInstaller (paquets Windows et macOS).
+
+## Installer et lancer
+
+### Version prête à l'emploi
+Dans l'onglet **Actions** du dépôt, lancez « Tests et paquets » (bouton *Run workflow*), puis téléchargez :
+- `anonymiseur-copies-Windows` : un `.exe` à double-cliquer. Au premier lancement, Windows peut afficher « Windows a protégé votre ordinateur » : *Informations complémentaires* puis *Exécuter quand même*.
+- `anonymiseur-copies-macOS` : une application `.app`. Au premier lancement : clic droit sur l'application, *Ouvrir*, puis *Ouvrir* (l'application n'est pas signée par Apple).
+
+Pousser un tag `v0.1.0` crée aussi une version téléchargeable dans *Releases*.
+
+### Depuis le code source
+Python 3.10 ou plus récent doit être installé. Clonez le dépôt dans le dossier de votre choix, puis double-cliquez sur `Lancer (Windows).bat` ou `Lancer (Mac).command`. Le premier lancement installe les bibliothèques dans un dossier `.venv`, les suivants sont immédiats.
+
+À la main :
+```
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt      # Windows : .venv\Scripts\pip
+.venv/bin/python lancer.py
+```
+
+## Utilisation
+
+1. **Ajouter** les PDF scannés (bouton ou glisser-déposer d'un dossier). L'analyse démarre seule.
+2. **Vérifier** : la liste à gauche indique « auto ✓ » ou « à vérifier », avec la raison. Le bandeau se déplace à la souris et se redimensionne par ses bords et ses coins. « Tracer un bandeau » en ajoute un, la touche Suppr enlève celui qui est sélectionné, « Tourner de 180° » redresse une page.
+3. **Voir le résultat** montre la page telle qu'elle sera exportée.
+4. **Anonymiser** : choisir le dossier de sortie, puis exporter.
+
+Un gros PDF contenant plusieurs copies simples est découpé automatiquement : une nouvelle copie commence à chaque page qui porte un en-tête (ou tous les N pages, réglable).
+
+## Développement
+
+```
+pip install -r requirements-dev.txt
+python outils/fabrique_copies.py /tmp/lot          # fabrique un lot de fausses copies
+python -m pytest -q                                # tests sur ces fausses copies
+```
+
+Organisation du code :
+- `anonymiseur/detection.py` : encre, traits d'en-tête, blocs nom / titre / code, sens de la page ;
+- `anonymiseur/lot.py` : lecture des PDF, copies simples et doubles, ordre des pages ;
+- `anonymiseur/export.py` : masquage dans les pixels et écriture des PDF ;
+- `anonymiseur/app.py` : interface PySide6.
+
+PyMuPDF est distribué sous licence AGPL : cela convient à un usage personnel ou interne, à revoir si l'application devait être diffusée.
 
 ## Confidentialité
 
